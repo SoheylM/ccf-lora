@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use CCF (ccf-lora) in your research, please cite our paper."
+type: software
+title: "ccf-lora: Contrastive Covariance Filtering for Post-Hoc LoRA Drift Repair"
+license: Apache-2.0
+repository-code: "https://github.com/SoheylM/ccf-lora"
+authors:
+  - family-names: Massoudi
+    given-names: Soheyl
+    affiliation: ETH Zurich
+  - family-names: Aebersold
+    given-names: Tim
+    affiliation: ETH Zurich
+  - family-names: Corecco
+    given-names: Nathan
+    affiliation: ETH Zurich
+  - family-names: Duthé
+    given-names: Grégory
+    affiliation: ETH Zurich
+  - family-names: Fuge
+    given-names: Mark
+    affiliation: ETH Zurich
+preferred-citation:
+  type: article
+  title: "From Weight-Space Surgery to Contrastive Filtering: Closed-Form Post-Hoc Repair of LoRA Forgetting"
+  authors:
+    - family-names: Massoudi
+      given-names: Soheyl
+    - family-names: Aebersold
+      given-names: Tim
+    - family-names: Corecco
+      given-names: Nathan
+    - family-names: Duthé
+      given-names: Grégory
+    - family-names: Fuge
+      given-names: Mark
+  year: 2026
