@@ -1,9 +1,9 @@
 # Reproducing Paper Experiments & Forensics
 
-This folder contains standalone, portable scripts to reproduce the public benchmarks, baseline diagnostics, and figures from our arXiv preprint (*From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*) without any private cluster paths or sealed datasets.
+This folder includes standalone portable scripts to reproduce the public benchmarks, baseline diagnostics, and figures from our arXiv preprint (*From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*) without private cluster paths or sealed datasets.
 
 Two reproduction paths are supported:
-- **Path A — Fast reproduction (from pre-trained HF adapters, no SFT training):** download our trained SFT and repaired LoRA adapters from [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters) and run CCF repair or baselines directly in minutes.
+- **Path A — Fast reproduction (from pre-trained HF adapters, no SFT training):** download our trained SFT and repaired LoRA adapters from [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters) and apply CCF repair or baselines in minutes.
 - **Path B — End-to-end from scratch (train SFT + repair):** fine-tune the LoRA adapters from public Hugging Face datasets and apply CCF post-hoc.
 
 ---
@@ -20,8 +20,8 @@ lean proofs/FCProofs.lean
 
 Reproduces the three mathematical failure modes diagnosed in Section 5:
 1. **DG-Hard degeneracy on low-rank LoRA**: `median(s) ≈ 0` on rank-32 BF16-merged deltas leaves all 32 LoRA directions untouched.
-2. **Safe LoRA `||V||_F` vs. spectral normalization**: demonstrates non-scale-invariance of `V V^T / ||V||_F` vs. scale-invariant `V V^T / ||V||_2^2`.
-3. **Scale-matched OGE/FoLoRA**: shows that `diag(s) V^T` diverges from `I` at `lambda = 0` and inflates forgetting under low-variance activations, whereas `G = C_p V diag(s) V^T` recovers `G_{lambda=0} = I` and matches CCF at `s_min = 0`.
+2. **Safe LoRA `||V||_F` vs. spectral normalization**: shows the non-scale-invariance of `V V^T / ||V||_F` vs. scale-invariant `V V^T / ||V||_2^2`.
+3. **Scale-matched OGE/FoLoRA**: shows that `diag(s) V^T` diverges from `I` at `lambda = 0` and inflates forgetting for low-variance activations, while `G = C_p V diag(s) V^T` recovers `G_{lambda=0} = I` and matches CCF at `s_min = 0`.
 
 ```bash
 python experiments/baseline_forensics.py

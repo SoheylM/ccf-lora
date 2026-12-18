@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](pyproject.toml)
 
-Official implementation and Lean 4 formal proofs for **Contrastive Covariance Filtering (CCF)** — a closed-form, zero-retraining post-hoc repair for catastrophic forgetting and safety drift in LoRA fine-tuned language models.
+Official implementation and Lean 4 formal proofs of **Contrastive Covariance Filtering (CCF)**, a closed-form zero-retraining post-hoc repair for catastrophic forgetting and safety drift in LoRA fine-tuned language models.
 
 > **Paper (arXiv preprint):** *From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*
 > Soheyl Massoudi, Nathan Corecco, Grégory Duthé, Mark Fuge (ETH Zurich)
@@ -22,9 +22,9 @@ and updates **only the LoRA input factor $A$** in closed form while leaving $B$ 
 
 $$A' = A\,(S_c + \varepsilon I)\,(\mu S_g + S_c + \varepsilon I)^{-1}, \qquad \varepsilon = \frac{0.1}{d}.$$
 
-- **Architecture-agnostic**: automatically detects PEFT `lora_A`/`lora_B` modules and groups layers sharing the same input tensor (e.g., `Q/K/V`, `Gate/Up`, DeltaNet/SSM projections) at runtime.
-- **Portable**: runs on **CUDA, Apple Silicon (MPS), ROCm, and CPU** (automatically performs FP64 covariance accumulation and Cholesky solves on CUDA when available, or on CPU for MPS/CPU).
-- **Multi-$\mu$ in one pass**: sweep an entire Pareto frontier (e.g., $\mu \in \{0.25, 1, 4, 16\}$) from a single forward pass.
+- **Architecture-agnostic:** automatically detects PEFT `lora_A`/`lora_B` modules and groups layers reading the same input tensor (e.g., `Q/K/V`, `Gate/Up`, DeltaNet/SSM projections) at runtime.
+- **Portable:** works on **CUDA, Apple Silicon (MPS), ROCm, and CPU**, running FP64 covariance accumulation and Cholesky solves on CUDA when available and falling back to CPU for MPS/CPU.
+- **Multi-$\mu$ in one pass:** sweep an entire Pareto frontier (e.g., $\mu \in \{0.25, 1, 4, 16\}$) from a single forward pass.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Reference:
     Massoudi et al., "From Weight-Space Surgery to Contrastive Filtering:
-    Closed-Form Post-Hoc Repair of LoRA Forgetting" (2026).
+    Post-Hoc Repair of LoRA Fine-Tuning Drift" (2026).
 
 Algorithm summary:
     1. Detect all LoRA modules (PEFT-compatible `lora_A` / `lora_B`) automatically.
