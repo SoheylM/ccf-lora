@@ -8,9 +8,6 @@ authors:
   - family-names: Massoudi
     given-names: Soheyl
     affiliation: ETH Zurich
-  - family-names: Aebersold
-    given-names: Tim
-    affiliation: ETH Zurich
   - family-names: Corecco
     given-names: Nathan
     affiliation: ETH Zurich
@@ -22,12 +19,10 @@ authors:
     affiliation: ETH Zurich
 preferred-citation:
   type: article
-  title: "From Weight-Space Surgery to Contrastive Filtering: Closed-Form Post-Hoc Repair of LoRA Forgetting"
+  title: "From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift"
   authors:
     - family-names: Massoudi
       given-names: Soheyl
-    - family-names: Aebersold
-      given-names: Tim
     - family-names: Corecco
       given-names: Nathan
     - family-names: Duthé

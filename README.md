@@ -6,8 +6,8 @@
 
 Official implementation and Lean 4 formal proofs for **Contrastive Covariance Filtering (CCF)** — a closed-form, zero-retraining post-hoc repair for catastrophic forgetting and safety drift in LoRA fine-tuned language models.
 
-> **Paper:** *From Weight-Space Surgery to Contrastive Filtering: Closed-Form Post-Hoc Repair of LoRA Forgetting*
-> Soheyl Massoudi, Tim Aebersold, Nathan Corecco, Grégory Duthé, Mark Fuge (ETH Zurich)
+> **Paper (arXiv preprint):** *From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*
+> Soheyl Massoudi, Nathan Corecco, Grégory Duthé, Mark Fuge (ETH Zurich)
 
 ---
 
@@ -96,7 +96,11 @@ ccf-lora/
 ├── tests/                   # Fast CPU & MPS pytest suite
 ├── examples/
 │   └── quickstart.py        # Self-contained runnable demo
-└── experiments/             # Reproducible baseline forensics & Jin (2026) math benchmark helpers
+└── experiments/
+    ├── baseline_forensics.py         # Section 5 diagnostics (DG-Hard, Safe LoRA, OGE)
+    ├── math_jin/run_metamath.py      # Table 4 MetaMathQA benchmark (Llama-3.2-1B, public HF datasets)
+    ├── safety_dolly/                 # Table 5 post-hoc baselines (Safe LoRA paper/spectral, DG-Hard)
+    └── figures/plot_paper_figures.py # Regenerates main Pareto, w_dec ablation, and retention figures
 ```
 
 ---
@@ -115,8 +119,8 @@ lean proofs/FCProofs.lean
 
 ```bibtex
 @article{massoudi2026ccf,
-  title   = {From Weight-Space Surgery to Contrastive Filtering: Closed-Form Post-Hoc Repair of LoRA Forgetting},
-  author  = {Massoudi, Soheyl and Aebersold, Tim and Corecco, Nathan and Duth{\'e}, Gr{\'e}gory and Fuge, Mark},
+  title   = {From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift},
+  author  = {Massoudi, Soheyl and Corecco, Nathan and Duth{\'e}, Gr{\'e}gory and Fuge, Mark},
   year    = {2026}
 }
 ```
