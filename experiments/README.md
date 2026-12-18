@@ -2,6 +2,12 @@
 
 This folder contains standalone, portable scripts to reproduce the public benchmarks, baseline diagnostics, and figures from our arXiv preprint (*From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*) without any private cluster paths or sealed datasets.
 
+Two reproduction paths are supported:
+- **Path A — Fast reproduction (from pre-trained HF adapters, no SFT training):** download our trained SFT and repaired LoRA adapters from [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters) and run CCF repair or baselines directly in minutes.
+- **Path B — End-to-end from scratch (train SFT + repair):** fine-tune the LoRA adapters from public Hugging Face datasets and apply CCF post-hoc.
+
+---
+
 ## 1. Formal Verification (Proposition 1)
 
 Verify all four theorems in Lean 4 (zero `sorry`, standard axioms only):
@@ -21,9 +27,43 @@ Reproduces the three mathematical failure modes diagnosed in Section 5:
 python experiments/baseline_forensics.py
 ```
 
-## 3. Domain 2 — MetaMathQA Benchmark (Table 4, Llama-3.2-1B)
+---
 
-Reproduces Table 4 (LoRA SFT, Jin-Proj90, Jin-Pen10, scale-matched OGE, WiSE-FT, Jin 90% post-hoc, and CCF across seeds 0, 1, 2) using public Hugging Face datasets (`meta-math/MetaMathQA`, `Salesforce/wikitext`, `allenai/c4`, `openai/gsm8k`):
+## 3. Path A — Fast Reproduction from Pre-Trained HF Adapters
+
+All 26 trained SFT, CCF-repaired, and baseline PEFT LoRA adapters for CAD (4B, 8B, 27B) and Safety (Qwen3.5-4B, 3 seeds) are hosted at [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters).
+
+```bash
+# Download a trained Dolly-15k SFT adapter (seed 0) without re-running SFT
+huggingface-cli download SoheylM/ccf-lora-adapters \
+  --include "safety/qwen35-4b/sft_s0/*" \
+  --local-dir ./hf_adapters
+
+# Apply post-hoc CCF repair directly in minutes on 1 GPU
+ccf-repair \
+  --base Qwen/Qwen3.5-4B \
+  --adapter ./hf_adapters/safety/qwen35-4b/sft_s0 \
+  --domain ./dolly_probes.jsonl \
+  --w-dec auto \
+  --mu 0.25,1.0,4.0,16.0 \
+  --out ./out_dolly_ccf
+```
+
+Or download our already-repaired CCF and baseline adapters directly for evaluation:
+
+```bash
+huggingface-cli download SoheylM/ccf-lora-adapters \
+  --include "safety/qwen35-4b/ccf_mu4_s0/*" \
+  --local-dir ./hf_adapters
+```
+
+---
+
+## 4. Path B — End-to-End Reproduction from Scratch
+
+### Domain 2 — MetaMathQA Benchmark (Table 4, Llama-3.2-1B)
+
+Trains and evaluates all methods (LoRA SFT, Jin-Proj90, Jin-Pen10, scale-matched OGE, WiSE-FT, Jin 90% post-hoc, and CCF across seeds 0, 1, 2) from public Hugging Face datasets (`meta-math/MetaMathQA`, `Salesforce/wikitext`, `allenai/c4`, `openai/gsm8k`):
 
 ```bash
 for seed in 0 1 2; do
@@ -33,27 +73,17 @@ for seed in 0 1 2; do
 done
 ```
 
-## 4. Domain 3 — Benign-SFT Safety Baselines (Table 5, Dolly-15k)
+### Domain 3 — Benign-SFT Safety Baselines (Table 5, Dolly-15k)
 
-Apply CCF directly to a trained PEFT LoRA adapter using the `ccf-repair` CLI:
-
-```bash
-ccf-repair \
-  --base Qwen/Qwen3.5-4B \
-  --adapter ./qwen35_dolly_lora \
-  --domain ./dolly_probes.jsonl \
-  --w-dec auto \
-  --mu 0.25,1.0,4.0,16.0 \
-  --out ./out_dolly_ccf
-```
-
-And run the post-hoc baselines (`Safe LoRA` in published and scale-invariant spectral modes, and `DG-Hard`):
+Fine-tune `Qwen/Qwen3.5-4B` on `databricks/databricks-dolly-15k` (all-linear rank-32 LoRA, $\alpha=64$, $\mathrm{lr}=10^{-4}$, 1 epoch, thinking off), then run CCF (`ccf-repair`) and the post-hoc baselines (`Safe LoRA` in published and scale-invariant spectral modes, and `DG-Hard`):
 
 ```bash
 python experiments/safety_dolly/safelora.py <aligned_model_dir> <unaligned_base_dir> <lora_adapter_dir> ./out_safelora_paper 0.5 paper
 python experiments/safety_dolly/safelora.py <aligned_model_dir> <unaligned_base_dir> <lora_adapter_dir> ./out_safelora_spectral 0.5 spectral
 python experiments/safety_dolly/dghard.py <base_model_dir> <merged_sft_dir> <lora_adapter_dir> ./out_dghard
 ```
+
+---
 
 ## 5. Regenerating Paper Figures
 
@@ -63,4 +93,4 @@ Regenerates the 3-domain Pareto frontier, the `w_dec` ablation, and the safety r
 python experiments/figures/plot_paper_figures.py
 ```
 
-*(Note: Sealed CAD evaluation splits used in Domain 1 remain private; all CAD SFT adapters can be repaired with the exact same `ccf-repair` CLI.)*
+*(Note: Sealed CAD evaluation splits used in Domain 1 remain private; all CAD SFT adapters in `SoheylM/ccf-lora-adapters` can be repaired with the exact same `ccf-repair` CLI.)*

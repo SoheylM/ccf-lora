@@ -8,6 +8,7 @@ Official implementation and Lean 4 formal proofs for **Contrastive Covariance Fi
 
 > **Paper (arXiv preprint):** *From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*
 > Soheyl Massoudi, Nathan Corecco, Grégory Duthé, Mark Fuge (ETH Zurich)
+> **Pre-trained & repaired LoRA adapters:** [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters)
 
 ---
 
