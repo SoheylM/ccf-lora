@@ -24,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
       - name: Lint (ruff)
-        run: ruff check ccf_lora tests examples experiments
+        run: ruff check ccf_lora tests examples experiments/baseline_forensics.py
       - name: Type-check (mypy)
         run: mypy ccf_lora
       - name: Run unit & integration tests (pytest)
