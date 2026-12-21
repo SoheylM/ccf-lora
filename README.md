@@ -6,7 +6,7 @@
 
 Post-hoc, zero-retraining repair for catastrophic forgetting and safety drift in LoRA fine-tuned LLMs. Given an existing LoRA adapter, `ccf-lora` runs a single gradient-free forward pass on small domain and general-text probe sets and updates only the LoRA input factor $A$ in closed form.
 
-- **Paper:** *From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift* — Soheyl Massoudi, Nathan Corecco, Grégory Duthé, Mark Fuge (ETH Zurich)
+- **Paper:** *From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift* — Soheyl Massoudi, Nathan Corecco, Gregory Duthé, Mark Fuge (ETH Zurich)
 - **Pre-trained & repaired LoRA adapters:** [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters)
 - **Autonomous agent work logs & scripts (16 runs):** [`SoheylM/ccf-wsp-agent-logs`](https://huggingface.co/datasets/SoheylM/ccf-wsp-agent-logs)
 
@@ -129,7 +129,7 @@ ccf-lora/
 ```bibtex
 @article{massoudi2026ccf,
   title   = {From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift},
-  author  = {Massoudi, Soheyl and Corecco, Nathan and Duth{\'e}, Gr{\'e}gory and Fuge, Mark},
+  author  = {Massoudi, Soheyl and Corecco, Nathan and Duth{\'e}, Gregory and Fuge, Mark},
   year    = {2026}
 }
 ```

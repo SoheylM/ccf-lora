@@ -12,7 +12,7 @@ requires-python = ">=3.9"
 authors = [
   { name = "Soheyl Massoudi" },
   { name = "Nathan Corecco" },
-  { name = "Grégory Duthé" },
+  { name = "Gregory Duthé" },
   { name = "Mark Fuge" },
 ]
 keywords = ["lora", "catastrophic-forgetting", "llm", "safety", "weight-editing", "post-hoc-repair"]

@@ -12,7 +12,7 @@ authors:
     given-names: Nathan
     affiliation: ETH Zurich
   - family-names: Duthé
-    given-names: Grégory
+    given-names: Gregory
     affiliation: ETH Zurich
   - family-names: Fuge
     given-names: Mark
@@ -26,7 +26,7 @@ preferred-citation:
     - family-names: Corecco
       given-names: Nathan
     - family-names: Duthé
-      given-names: Grégory
+      given-names: Gregory
     - family-names: Fuge
       given-names: Mark
   year: 2026
