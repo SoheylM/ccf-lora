@@ -1,6 +1,6 @@
 # Reproducing Paper Experiments & Forensics
 
-This folder includes standalone portable scripts to reproduce the public benchmarks, baseline diagnostics, and figures from our arXiv preprint (*From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*) without private cluster paths or sealed datasets.
+This folder includes standalone portable scripts to reproduce the public benchmarks, baseline diagnostics, and figures from our paper ([*From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*](https://arxiv.org/abs/2612.31817)) without private cluster paths or sealed datasets.
 
 Two reproduction paths are supported:
 - **Path A — Fast reproduction (from pre-trained HF adapters, no SFT training):** download our trained SFT and repaired LoRA adapters from [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters) and apply CCF repair or baselines in minutes.

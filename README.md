@@ -1,12 +1,13 @@
 # `ccf-lora`: Contrastive Covariance Filtering for Post-Hoc LoRA Repair
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.31817-b31b1b.svg)](https://arxiv.org/abs/2612.31817)
 [![CI](https://github.com/SoheylM/ccf-lora/actions/workflows/ci.yml/badge.svg)](https://github.com/SoheylM/ccf-lora/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](pyproject.toml)
 
 Post-hoc, zero-retraining repair for catastrophic forgetting and safety drift in LoRA fine-tuned LLMs. Given an existing LoRA adapter, `ccf-lora` runs a single gradient-free forward pass on small domain and general-text probe sets and updates only the LoRA input factor $A$ in closed form.
 
-- **Paper:** *From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift* — Soheyl Massoudi, Nathan Corecco, Gregory Duthé, Mark Fuge (ETH Zurich)
+- **Paper:** [*From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift*](https://arxiv.org/abs/2612.31817) — Soheyl Massoudi, Nathan Corecco, Gregory Duthé, Mark Fuge (ETH Zurich)
 - **Pre-trained & repaired LoRA adapters:** [`SoheylM/ccf-lora-adapters`](https://huggingface.co/SoheylM/ccf-lora-adapters)
 - **Autonomous agent work logs & scripts (16 runs):** [`SoheylM/ccf-wsp-agent-logs`](https://huggingface.co/datasets/SoheylM/ccf-wsp-agent-logs)
 
@@ -130,6 +131,7 @@ ccf-lora/
 @article{massoudi2026ccf,
   title   = {From Weight-Space Surgery to Contrastive Filtering: Post-Hoc Repair of LoRA Fine-Tuning Drift},
   author  = {Massoudi, Soheyl and Corecco, Nathan and Duth{\'e}, Gregory and Fuge, Mark},
+  journal = {arXiv preprint arXiv:2612.31817},
   year    = {2026}
 }
 ```
