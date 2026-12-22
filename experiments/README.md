@@ -8,9 +8,9 @@ Two reproduction paths are supported:
 
 ---
 
-## 1. Formal Verification (Proposition 1)
+## 1. Formal Verification (Proposition 1 & Corollary 1)
 
-Verify all four theorems in Lean 4 (zero `sorry`, standard axioms only):
+Verify all five main theorems in Lean 4 (zero `sorry`, standard axioms only):
 
 ```bash
 lean proofs/FCProofs.lean
