@@ -85,6 +85,8 @@ $$
 A' = A\,(S_c + \varepsilon I)\,(\mu S_g + S_c + \varepsilon I)^{-1}, \qquad \varepsilon = \frac{0.1}{d}.
 $$
 
+In the generalized eigenspace of $(S_c + \varepsilon I, S_g)$, this acts as a contractive Rayleigh-quotient gate $\gamma_i / (\gamma_i + \mu)$, equivalent to a single-step trace-normalized RegMean solve on $A$ against the frozen base model (Proposition 1).
+
 - **Architecture-agnostic:** automatically detects PEFT `lora_A`/`lora_B` modules and groups projections sharing an input tensor (`Q/K/V`, `Gate/Up`, DeltaNet/SSM) at runtime.
 - **Multi-μ in one pass:** sweep an entire Pareto frontier (e.g., $\mu \in \{0.25, 1, 4, 16\}$) from a single forward pass.
 - **Portable:** runs on CUDA, Apple Silicon (MPS), ROCm, and CPU (FP64 Cholesky on CUDA when available, CPU fallback otherwise).
