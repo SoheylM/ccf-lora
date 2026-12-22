@@ -1,20 +1,25 @@
 /-!
-# Formal Lean 4 Verification of Proposition 1 (Contrastive Covariance Filtering — FC)
+# Formal Lean 4 Verification of Proposition 1 & Corollary 1 (Contrastive Covariance Filtering — CCF)
 
 Self-contained, zero-dependency, zero-`sorry` Lean 4 proof of every mathematical
-claim in Proposition 1 of *"From Weight-Space Surgery to Contrastive Filtering"*:
+claim in Proposition 1 and Corollary 1 of *"From Weight-Space Surgery to Contrastive Filtering"*:
 
-1. **`fc_variational_optimal`**: For any linearly ordered field `F` (e.g. ℝ), any
-   dimensions `r, d, nc, ng`, any `A, A', Δ : Mat F r d`, `Xc : Mat F d nc`,
-   `Xg : Mat F d ng`, and `μ ≥ 0`, if `A'` satisfies the normal equations
-   `A' (Sc + μ Sg) = A Sc` (where `Sc = Xc Xcᵀ`, `Sg = Xg Xgᵀ`), then
-     `J (A' + Δ) = J A' + ‖Δ Xc‖_F² + μ ‖Δ Xg‖_F² ≥ J A'`.
-2. **`rayleigh_gate_eq_fc`**: In the generalized eigenbasis `Vᵀ Cp V = I`,
+1. **`fc_variational_optimal` & `fc_variational_optimal_ridge`**: For any linearly
+   ordered field `F` (e.g. ℝ), any dimensions `r, d, nc, ng`, any `A, A', Δ : Mat F r d`,
+   `Xc : Mat F d nc`, `Xg : Mat F d ng`, and `ε ≥ 0, μ ≥ 0`, if `A'` satisfies the
+   ridge-regularized normal equations `A' (C_t + μ S_g) = A C_t` (where `C_t = Xc Xcᵀ + ε I`,
+   `S_g = Xg Xgᵀ`), then
+     `J_ε (A' + Δ) = J_ε A' + ‖Δ Xc‖_F² + ε ‖Δ‖_F² + μ ‖Δ Xg‖_F² ≥ J_ε A'`.
+2. **`corollary_b_untouched` (Corollary 1)**: For any `B : Mat F m r`, scaling `s : F`,
+   and unconstrained full-layer perturbation `Δ : Mat F m d`, if `A'` solves the CCF
+   normal equations, then `ΔW' = s B A'` is globally optimal over all `Mat F m d`
+   (leaving `B` untouched incurs zero suboptimality).
+3. **`rayleigh_gate_eq_fc`**: In the generalized eigenbasis `Vᵀ Cp V = I`,
    `Vᵀ Ct V = diag(γ)` (with `V` invertible), the spectral gate
    `G_μ = Cp V diag(γ / (γ + μ)) Vᵀ` satisfies `G_μ (Ct + μ Cp) = Ct`, i.e.,
    `G_μ = Ct (Ct + μ Cp)⁻¹`.
-3. **`rayleigh_gate_zero_eq_id`**: At `μ = 0` (with `γ_i ≠ 0`), `G_0 = I`.
-4. **`total_forgetting_risk_monotone`**: For all `γ_i ≥ 0` and `0 ≤ μ₁ ≤ μ₂`
+4. **`rayleigh_gate_zero_eq_id`**: At `μ = 0` (with `γ_i ≠ 0`), `G_0 = I`.
+5. **`total_forgetting_risk_monotone`**: For all `γ_i ≥ 0` and `0 ≤ μ₁ ≤ μ₂`
    (with `γ_i + μ₁ > 0`), the generalized-eigenbasis forgetting risk satisfies
      `∑_i (γ_i / (γ_i + μ₂))² a_i² ≤ ∑_i (γ_i / (γ_i + μ₁))² a_i² ≤ ∑_i a_i²`.
 -/
@@ -457,6 +462,158 @@ theorem fc_variational_optimal {r d nc ng : Nat}
   have h3 := add_le_add h1 h2
   rw [add_zero] at h3
   exact h3
+
+/-!
+### Explicit Ridge-Regularized Objective (`+ ε ‖A' - A‖_F²`) and Corollary 1 (`B` Untouched)
+-/
+
+def fcObjectiveRidge {r d nc ng : Nat}
+    (A : Mat F r d) (Xc : Mat F d nc) (Xg : Mat F d ng) (ε μ : F) (Ap : Mat F r d) : F :=
+  (frobSq (matMul (matSub Ap A) Xc) + ε * frobSq (matSub Ap A)) + μ * frobSq (matMul Ap Xg)
+
+theorem fc_variational_identity_ridge {r d nc ng : Nat}
+    (A Ap Δ : Mat F r d) (Xc : Mat F d nc) (Xg : Mat F d ng) (ε μ : F)
+    (hNormal : matMul Ap (matAdd (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d)))
+                                 (matScale μ (matMul Xg (matTrans Xg))))
+               = matMul A (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d)))) :
+    fcObjectiveRidge A Xc Xg ε μ (matAdd Ap Δ)
+      = fcObjectiveRidge A Xc Xg ε μ Ap
+        + ((frobSq (matMul Δ Xc) + ε * frobSq Δ) + μ * frobSq (matMul Δ Xg)) := by
+  unfold fcObjectiveRidge
+  have hSub : matSub (matAdd Ap Δ) A = matAdd (matSub Ap A) Δ := by
+    funext i j; simp only [matSub, matAdd, sub_def]
+    rw [add_comm (Ap i j) (Δ i j), add_assoc, add_comm (Δ i j) (Ap i j + (-(A i j)))]
+  rw [hSub, matMul_add_left, matMul_add_left, frobSq_add, frobSq_add, frobSq_add]
+  have hCross : (frobInner (matMul (matSub Ap A) Xc) (matMul Δ Xc)
+                 + ε * frobInner (matSub Ap A) Δ)
+                + μ * frobInner (matMul Ap Xg) (matMul Δ Xg) = 0 := by
+    rw [frobInner_matMul_right, frobInner_matMul_right]
+    have hMatSubMul : ∀ {k : Nat} (U V : Mat F r d) (M : Mat F d k),
+        matMul (matSub U V) M = matSub (matMul U M) (matMul V M) := by
+      intro k U V M
+      funext i j; simp only [matMul, matSub, sub_def]
+      rw [finSum_congr (fun t => by rw [right_distrib, neg_mul]), finSum_add]
+      congr 1
+      have hneg : ∀ {n : Nat} (f : Fin n → F), finSum (fun t => -(f t)) = -(finSum f) := by
+        intro n f; induction n with
+        | zero =>
+          simp only [finSum]
+          have h0 : (0 : F) + (-0) = 0 := add_neg 0
+          rw [zero_add] at h0; exact h0.symm
+        | succ n ih =>
+          simp only [finSum, ih]
+          have hsum : (finSum (fun i : Fin n => f i.castSucc) + f ⟨n, Nat.lt_succ_self n⟩)
+                      + (-(finSum (fun i : Fin n => f i.castSucc)) + (-(f ⟨n, Nat.lt_succ_self n⟩))) = 0 := by
+            rw [add_assoc, ← add_assoc (f ⟨n, Nat.lt_succ_self n⟩),
+                add_comm (f ⟨n, Nat.lt_succ_self n⟩) (-(finSum (fun i : Fin n => f i.castSucc))),
+                add_assoc, add_neg, add_zero, add_neg]
+          have h2 := congrArg (fun x => (-(finSum (fun i : Fin n => f i.castSucc) + f ⟨n, Nat.lt_succ_self n⟩)) + x) hsum
+          rw [← add_assoc,
+              add_comm (-(finSum (fun i : Fin n => f i.castSucc) + f ⟨n, Nat.lt_succ_self n⟩)),
+              add_neg, zero_add, add_zero] at h2
+          exact h2
+      exact hneg _
+    rw [hMatSubMul]
+    have hIdSub : matSub Ap A = matSub (matMul Ap (matId d)) (matMul A (matId d)) := by
+      rw [matMul_id_right, matMul_id_right]
+    rw [hIdSub]
+    have hComb3 : ∀ (U1 V1 U2 V2 W : Mat F r d),
+        (frobInner (matSub U1 V1) Δ + ε * frobInner (matSub U2 V2) Δ) + μ * frobInner W Δ
+        = frobInner (matSub (matAdd (matAdd U1 (matScale ε U2)) (matScale μ W))
+                            (matAdd V1 (matScale ε V2))) Δ := by
+      intro U1 V1 U2 V2 W
+      simp only [frobInner, matSub, matAdd, matScale, sub_def]
+      rw [finSum_mul_left, ← finSum_add, finSum_mul_left, ← finSum_add]
+      apply finSum_congr; intro i
+      rw [finSum_mul_left, ← finSum_add, finSum_mul_left, ← finSum_add]
+      apply finSum_congr; intro j
+      rw [← mul_assoc, ← mul_assoc, ← right_distrib, ← right_distrib]
+      congr 1
+      have hNegAdd : ∀ (a b : F), -(a + b) = (-a) + (-b) := by
+        intro a b
+        have hsum : (a + b) + ((-a) + (-b)) = 0 := by
+          rw [add_assoc, ← add_assoc b (-a), add_comm b (-a), add_assoc, add_neg, add_zero, add_neg]
+        have h2 := congrArg (fun x => (-(a + b)) + x) hsum
+        rw [← add_assoc, add_comm (-(a + b)), add_neg, zero_add, add_zero] at h2
+        exact h2.symm
+      rw [hNegAdd, left_distrib, mul_neg]
+      calc ((U1 i j + -(V1 i j)) + (ε * U2 i j + -(ε * V2 i j))) + μ * W i j
+          = ((U1 i j + ε * U2 i j) + (-(V1 i j) + -(ε * V2 i j))) + μ * W i j := by
+              congr 1
+              rw [add_assoc (U1 i j), ← add_assoc (-(V1 i j)), add_comm (-(V1 i j)) (ε * U2 i j),
+                  add_assoc (ε * U2 i j), ← add_assoc (U1 i j)]
+        _ = ((U1 i j + ε * U2 i j) + μ * W i j) + (-(V1 i j) + -(ε * V2 i j)) := by
+              rw [add_assoc (U1 i j + ε * U2 i j), add_comm (-(V1 i j) + -(ε * V2 i j)) (μ * W i j),
+                  ← add_assoc]
+    rw [hComb3]
+    have hZero : matSub
+        (matAdd (matAdd (matMul Ap (matMul Xc (matTrans Xc))) (matScale ε (matMul Ap (matId d))))
+                (matScale μ (matMul Ap (matMul Xg (matTrans Xg)))))
+        (matAdd (matMul A (matMul Xc (matTrans Xc))) (matScale ε (matMul A (matId d))))
+        = (fun _ _ => (0 : F)) := by
+      rw [← matMul_scale_right ε Ap (matId d),
+          ← matMul_scale_right μ Ap (matMul Xg (matTrans Xg)),
+          ← matMul_scale_right ε A (matId d),
+          ← matMul_add_right, ← matMul_add_right, ← matMul_add_right, hNormal]
+      funext i j; simp only [matSub, sub_def]; exact add_neg _
+    rw [hZero, frobInner_zero_left]
+  have hShuffle3 : ∀ (uc vc ic ur vr ir ug vg ig : F),
+      (ic + ε * ir) + μ * ig = 0 →
+      (((uc + vc) + (ic + ic)) + ε * ((ur + vr) + (ir + ir))) + μ * ((ug + vg) + (ig + ig))
+        = ((uc + ε * ur) + μ * ug) + ((vc + ε * vr) + μ * vg) := by
+    intro uc vc ic ur vr ir ug vg ig hC
+    rw [left_distrib, left_distrib, left_distrib, left_distrib, left_distrib, left_distrib]
+    have hPair : ∀ (a b c d : F), (a + b) + (c + d) = (a + c) + (b + d) := by
+      intro a b c d
+      rw [add_assoc a b, ← add_assoc b c, add_comm b c, add_assoc c b, ← add_assoc a c]
+    have hDouble : ((ic + ic) + (ε * ir + ε * ir)) + (μ * ig + μ * ig) = 0 := by
+      rw [hPair ic ic (ε * ir) (ε * ir),
+          hPair (ic + ε * ir) (ic + ε * ir) (μ * ig) (μ * ig), hC, add_zero]
+    rw [hPair (uc + vc) (ic + ic) (ε * ur + ε * vr) (ε * ir + ε * ir),
+        hPair ((uc + vc) + (ε * ur + ε * vr)) ((ic + ic) + (ε * ir + ε * ir))
+              (μ * ug + μ * vg) (μ * ig + μ * ig),
+        hDouble, add_zero,
+        hPair uc vc (ε * ur) (ε * vr),
+        hPair (uc + ε * ur) (vc + ε * vr) (μ * ug) (μ * vg)]
+  exact hShuffle3 _ _ _ _ _ _ _ _ _ hCross
+
+theorem fc_variational_optimal_ridge {r d nc ng : Nat}
+    (A Ap Δ : Mat F r d) (Xc : Mat F d nc) (Xg : Mat F d ng) (ε μ : F)
+    (hε : 0 ≤ ε) (hμ : 0 ≤ μ)
+    (hNormal : matMul Ap (matAdd (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d)))
+                                 (matScale μ (matMul Xg (matTrans Xg))))
+               = matMul A (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d)))) :
+    fcObjectiveRidge A Xc Xg ε μ Ap ≤ fcObjectiveRidge A Xc Xg ε μ (matAdd Ap Δ) := by
+  rw [fc_variational_identity_ridge A Ap Δ Xc Xg ε μ hNormal]
+  apply le_add_of_nonneg_right
+  have h1 := frobSq_nonneg (matMul Δ Xc)
+  have h2 := mul_nonneg ε (frobSq Δ) hε (frobSq_nonneg _)
+  have h12 := add_le_add h1 h2
+  rw [add_zero] at h12
+  have h3 := mul_nonneg μ (frobSq (matMul Δ Xg)) hμ (frobSq_nonneg _)
+  have h123 := add_le_add h12 h3
+  rw [add_zero] at h123
+  exact h123
+
+/-- Corollary 1: Leaving `B` untouched is globally optimal for the full LoRA layer over all `Mat F m d`. -/
+theorem corollary_b_untouched {m r d nc ng : Nat}
+    (B : Mat F m r) (s : F) (A Ap : Mat F r d) (Δ : Mat F m d)
+    (Xc : Mat F d nc) (Xg : Mat F d ng) (ε μ : F)
+    (hε : 0 ≤ ε) (hμ : 0 ≤ μ)
+    (hNormal : matMul Ap (matAdd (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d)))
+                                 (matScale μ (matMul Xg (matTrans Xg))))
+               = matMul A (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d)))) :
+    fcObjectiveRidge (matMul (matScale s B) A) Xc Xg ε μ (matMul (matScale s B) Ap)
+      ≤ fcObjectiveRidge (matMul (matScale s B) A) Xc Xg ε μ (matAdd (matMul (matScale s B) Ap) Δ) := by
+  have hNormalFull :
+      matMul (matMul (matScale s B) Ap)
+             (matAdd (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d)))
+                     (matScale μ (matMul Xg (matTrans Xg))))
+      = matMul (matMul (matScale s B) A)
+               (matAdd (matMul Xc (matTrans Xc)) (matScale ε (matId d))) := by
+    rw [matMul_assoc, hNormal, ← matMul_assoc]
+  exact fc_variational_optimal_ridge (matMul (matScale s B) A) (matMul (matScale s B) Ap) Δ
+    Xc Xg ε μ hε hμ hNormalFull
 
 /-!
 ## Theorems 2 & 3: Generalized Rayleigh Gate Equivalence & Identity at μ = 0 (Proposition 1, Part 2)

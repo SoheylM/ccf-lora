@@ -106,7 +106,7 @@ See [`experiments/README.md`](experiments/README.md) for exact commands.
 
 ## Formal Lean 4 Proofs
 
-All four algebraic statements in Proposition 1 are machine-checked in Lean 4 with zero `sorry` and standard axioms only (`propext`, `Quot.sound`):
+All algebraic statements in **Proposition 1** (including explicit ridge regularization $+\varepsilon \|A' - A\|_F^2$) and **Corollary 1** (global optimality of leaving $B$ untouched over $\mathbb{R}^{m \times d}$) are machine-checked in Lean 4 with zero `sorry` and standard axioms only (`propext`, `Quot.sound`):
 
 ```bash
 lean proofs/FCProofs.lean
@@ -119,7 +119,7 @@ lean proofs/FCProofs.lean
 ```text
 ccf-lora/
 ├── ccf_lora/       # Core library (API, hooks, FP64 Cholesky, probes, CLI)
-├── proofs/         # Lean 4 formal proofs of Proposition 1 (FCProofs.lean)
+├── proofs/         # Lean 4 formal proofs of Prop. 1 & Cor. 1 (FCProofs.lean)
 ├── tests/          # Fast CPU & MPS pytest suite
 ├── examples/       # Self-contained runnable quickstart
 └── experiments/    # Paper benchmarks (Math, Safety, forensics, figures)
