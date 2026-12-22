@@ -1,6 +1,7 @@
 # `ccf-lora`: Contrastive Covariance Filtering for Post-Hoc LoRA Repair
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.31817-b31b1b.svg)](https://arxiv.org/abs/2612.31817)
+[![Papers with Code](https://img.shields.io/badge/Papers%20with%20Code-2612.31817-21cbce.svg)](https://paperswithcode.co/paper/2612.31817)
 [![CI](https://github.com/SoheylM/ccf-lora/actions/workflows/ci.yml/badge.svg)](https://github.com/SoheylM/ccf-lora/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](pyproject.toml)
